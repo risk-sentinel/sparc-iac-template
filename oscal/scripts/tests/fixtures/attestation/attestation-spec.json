@@ -1,0 +1,10 @@
+[
+  {
+    "requirementId": "config-rule-EXAMPLE0001",
+    "type": "attestation",
+    "status": "passed",
+    "reason": "Verified via IAM console: every active access key is within the rotation policy. Review frequency: annually.",
+    "appliedBy": { "type": "simple", "identifier": "reviewer (ISSO)" },
+    "expiresAt": "1y"
+  }
+]

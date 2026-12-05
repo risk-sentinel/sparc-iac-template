@@ -1,0 +1,58 @@
+# C4 Level 3 descriptor for the Heimdall task container (#759).
+#
+# Why a descriptor: Heimdall is third-party (mitre/heimdall2). We run the
+# container-build-sign rebuild of it and do not own the source, so its components
+# are described here from upstream's documented structure and this deployment's
+# task-definition environment (heimdall-task-definition.json), not parsed.
+#
+# Update this file on every Heimdall image bump, then set reviewed_by/reviewed_date.
+container: example-heimdall
+image: heimdall2
+image_tag: v2.14.0
+source: third-party         # mitre/heimdall2, rebuilt and signed by container-build-sign
+source_ref: "https://github.com/mitre/heimdall2/releases/tag/v2.14.0"
+technology: "Node.js 22 (UBI 9), listen :3001"
+
+components:
+  - name: "Web UI"
+    technology: "Vue SPA, served by the backend"
+    description: "Views evaluations and results; the viewer for HDF evidence"
+  - name: "API server"
+    technology: "NestJS"
+    description: "REST API: evaluations, users, groups"
+  - name: "Authentication"
+    technology: "Passport strategies"
+    description: "OIDC and GitHub OAuth configured here; local login is controlled by LOCAL_LOGIN_DISABLED"
+  - name: "HDF conversion"
+    technology: "@mitre/hdf-converters"
+    description: "Normalises uploaded scanner output into Heimdall Data Format"
+  - name: "Persistence"
+    technology: "Sequelize ORM"
+    description: "Stores evaluations and users; DATABASE_SSL with the RDS CA bundle"
+
+relationships:
+  - from: "Web UI"
+    to: "API server"
+    description: "Calls"
+    technology: "HTTPS JSON, same origin"
+  - from: "API server"
+    to: "Authentication"
+    description: "Authenticates requests with"
+    technology: "in-process"
+  - from: "API server"
+    to: "HDF conversion"
+    description: "Converts uploads with"
+    technology: "in-process"
+  - from: "API server"
+    to: "Persistence"
+    description: "Reads and writes through"
+    technology: "in-process"
+  - from: "Persistence"
+    to: "example-db"
+    to_technology: "RDS PostgreSQL (heimdall database)"
+    description: "Reads and writes"
+    technology: "PostgreSQL:5432"
+
+reviewed_by: ""             # pending maintainer review
+reviewed_date: ""
+next_review_date: "2027-03-30"

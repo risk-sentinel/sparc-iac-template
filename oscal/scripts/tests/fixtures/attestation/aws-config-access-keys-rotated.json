@@ -1,0 +1,42 @@
+{
+  "ConfigRules": [
+    {
+      "ConfigRuleId": "config-rule-EXAMPLE0001",
+      "ConfigRuleName": "access-keys-rotated",
+      "ConfigRuleArn": "arn:aws:config:us-east-1:123456789012:config-rule/config-rule-EXAMPLE0001",
+      "Description": "Checks whether the active access keys are rotated within the number of days specified in maxAccessKeyAge.",
+      "Source": {
+        "Owner": "AWS",
+        "SourceIdentifier": "ACCESS_KEYS_ROTATED"
+      },
+      "InputParameters": "{\"maxAccessKeyAge\":\"90\"}",
+      "EvaluationResults": [
+        {
+          "EvaluationResultIdentifier": {
+            "EvaluationResultQualifier": {
+              "ConfigRuleName": "access-keys-rotated",
+              "ResourceType": "AWS::IAM::User",
+              "ResourceId": "AIDAEXAMPLE0001"
+            }
+          },
+          "ComplianceType": "INSUFFICIENT_DATA",
+          "ConfigRuleInvokedTime": "2021-04-09T14:39:21Z",
+          "ResultRecordedTime": "2021-04-09T14:39:51.614Z"
+        },
+        {
+          "EvaluationResultIdentifier": {
+            "EvaluationResultQualifier": {
+              "ConfigRuleName": "access-keys-rotated",
+              "ResourceType": "AWS::IAM::User",
+              "ResourceId": "AIDAEXAMPLE0002"
+            }
+          },
+          "ComplianceType": "INSUFFICIENT_DATA",
+          "Annotation": "Rule does not pass rule compliance",
+          "ConfigRuleInvokedTime": "2021-04-09T14:39:21Z",
+          "ResultRecordedTime": "2021-04-09T14:39:51.631Z"
+        }
+      ]
+    }
+  ]
+}

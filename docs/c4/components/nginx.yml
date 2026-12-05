@@ -1,0 +1,45 @@
+# C4 Level 3 descriptor for the nginx task container (#759).
+#
+# Why a descriptor: container-build-sign builds and publishes this image, and the
+# copy of the config in AWS/ECS/nginx/ has drifted from what ships, so parsing the
+# local files would draw the wrong thing. This is written against the shipped
+# config at the tag below (containers/nginx/ at nginx-v1.1.3), plus the task
+# definition's command, which enables the Heimdall server block at start.
+#
+# Update this file on every nginx image bump, then set reviewed_by/reviewed_date.
+container: example-nginx
+image: example-nginx
+image_tag: v1.1.3
+source: vendored            # built by risk-sentinel/container-build-sign, not in this repository
+source_ref: "risk-sentinel/container-build-sign@nginx-v1.1.3:containers/nginx/conf.d/"
+technology: "nginx 1.x, listen :8080"
+
+components:
+  - name: "Health endpoint"
+    technology: "location /nginx-health"
+    description: "Returns 200 from nginx itself, not proxied (why the ALB health check does not see Rails, #714)"
+  - name: "Rails server block"
+    technology: "server_name _, location /"
+    description: "Default host: proxies to upstream rails, forwards X-Forwarded-* and the mTLS client-cert headers"
+  - name: "Heimdall server block"
+    technology: "server_name ${NGINX_HOST}, location /"
+    description: "Ships disabled; the task command envsubsts NGINX_HOST into it at start. Proxies with WebSocket upgrade"
+  - name: "Dotfile deny"
+    technology: "location ~ /\\."
+    description: "Denies any path segment starting with a dot"
+
+relationships:
+  - from: "Rails server block"
+    to: "example"
+    to_technology: "Rails / Puma"
+    description: "Proxies to"
+    technology: "HTTP:3000 localhost"
+  - from: "Heimdall server block"
+    to: "example-heimdall"
+    to_technology: "Heimdall (Node.js)"
+    description: "Proxies to"
+    technology: "HTTP:3001 localhost, Host: NGINX_HOST"
+
+reviewed_by: ""             # pending maintainer review
+reviewed_date: ""
+next_review_date: "2027-03-30"

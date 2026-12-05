@@ -1,0 +1,31 @@
+# .trufflehog-ignore — TruffleHog false positive exclusions
+#
+# Each line is a regex matched against the finding's Raw value or file path.
+# Documented per finding for audit trail.
+
+# FP: .env.production.example templates with CHANGE_ME placeholder credentials
+# These are example files showing the expected format — not real credentials.
+# Real values go in .tfvars (gitignored) or Secrets Manager.
+.env.production.example
+
+# FP: NIST SP 800-53 catalog contains UUIDs that match the Privacy detector.
+# These are OSCAL document identifiers from the official NIST publication.
+NIST_SP-800-53_rev5_HIGH-baseline-resolved-profile_catalog.json
+
+# FP: Git objects contain historical copies of the above patterns.
+# Cannot be excluded by path — TruffleHog scans .git/objects/ by default.
+# Use --exclude-paths to skip .git/ entirely if these persist.
+
+# Filesystem mode walks .git/ too (reflog lines raised SonarCloud FPs, #768).
+# Git history is the secret-scan-hdf lane's job (git mode), not this step's.
+^\.git/
+
+# The scan's own outputs, written into the tree it scans. Without this, every
+# real finding is reported again from trufflehog.json itself (#768).
+^(trufflehog\.(json|log)|semgrep\.sarif|scan-results/)
+
+# Compiled and cached copies of source this scan already reads. The pytest step
+# earlier in the same job creates them, so every finding in a test file would
+# otherwise be reported again from its .pyc (#784, #795).
+(^|/)__pycache__/
+(^|/)\.pytest_cache/
